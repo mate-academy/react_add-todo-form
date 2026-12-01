@@ -7,7 +7,7 @@ import { TodoList } from './components/TodoList';
 export const App = () => {
   const [hasTitleError, setHasTitleError] = useState(false);
   const [hasUserError, setHasUserError] = useState(false);
-  const [userId, setUserId] = useState(0);
+  const [userId, setUserId] = useState('');
   const [title, setTitle] = useState('');
   const [todos, setTodos] = useState(() => {
     return todosFromServer.map(todo => {
@@ -35,14 +35,14 @@ export const App = () => {
           submitEvent.preventDefault();
 
           setHasTitleError(!title.trim());
-          setHasUserError(userId === 0);
+          setHasUserError(userId === '');
 
-          if (!title.trim() || userId === 0) {
+          if (!title.trim() || userId === '') {
             return;
           }
 
           const user = usersFromServer.find(
-            candidate => candidate.id === userId,
+            candidate => candidate.id === Number(userId),
           );
 
           if (!user) {
@@ -56,14 +56,14 @@ export const App = () => {
           const newTodo = {
             id: newID,
             title: title.trim(),
-            userId: userId,
+            userId: user.id,
             completed: false,
             user: user,
           };
 
           setTodos(currentTodos => [...currentTodos, newTodo]);
           setTitle('');
-          setUserId(0);
+          setUserId('');
         }}
       >
         <div className="field">
@@ -95,11 +95,11 @@ export const App = () => {
             value={userId}
             data-cy="userSelect"
             onChange={changeEvent => {
-              setUserId(Number(changeEvent.target.value));
+              setUserId(changeEvent.target.value);
               setHasUserError(false);
             }}
           >
-            <option value="0" disabled>
+            <option value="" disabled>
               Choose a user
             </option>
             {usersFromServer.map(user => (
