@@ -7,8 +7,14 @@ import { Todo } from './types/Todo';
 import { User } from './types/User';
 import { TodoList } from './components/TodoList';
 
-function getUserById(userId: number): User | null {
-  return usersFromServer.find(user => user.id === userId) || null;
+function getUserById(userId: number): User {
+  const foundUser = usersFromServer.find(user => user.id === userId);
+
+  if (!foundUser) {
+    throw new Error(`User with id ${userId} not found`);
+  }
+
+  return foundUser;
 }
 
 const initialTodos: Todo[] = todosFromServer.map(todo => ({
@@ -19,7 +25,7 @@ const initialTodos: Todo[] = todosFromServer.map(todo => ({
 export const App: React.FC = () => {
   const [todos, setTodos] = useState<Todo[]>(initialTodos);
   const [title, setTitle] = useState('');
-  const [userId, setUserId] = useState(0);
+  const [userId, setUserId] = useState('');
 
   const [hasTitleError, setHasTitleError] = useState(false);
   const [hasUserIdError, setHasUserIdError] = useState(false);
@@ -35,7 +41,7 @@ export const App: React.FC = () => {
   };
 
   const handleUserChange = (event: React.ChangeEvent<HTMLSelectElement>) => {
-    setUserId(+event.target.value);
+    setUserId(event.target.value);
     setHasUserIdError(false);
   };
 
@@ -44,7 +50,7 @@ export const App: React.FC = () => {
 
     const trimmedTitle = title.trim();
     const isTitleValid = trimmedTitle.length > 0;
-    const isUserValid = userId !== 0;
+    const isUserValid = userId !== '';
 
     setHasTitleError(!isTitleValid);
     setHasUserIdError(!isUserValid);
@@ -54,18 +60,19 @@ export const App: React.FC = () => {
     }
 
     const maxId = todos.reduce((max, todo) => Math.max(max, todo.id), 0);
+    const numericUserId = Number(userId);
 
     const newTodo: Todo = {
       id: maxId + 1,
       title: trimmedTitle,
       completed: false,
-      userId,
-      user: getUserById(userId),
+      userId: numericUserId,
+      user: getUserById(numericUserId),
     };
 
     setTodos(currentTodos => [...currentTodos, newTodo]);
     setTitle('');
-    setUserId(0);
+    setUserId('');
   };
 
   return (
@@ -94,7 +101,7 @@ export const App: React.FC = () => {
             value={userId}
             onChange={handleUserChange}
           >
-            <option value="0" disabled>
+            <option value="" disabled>
               Choose a user
             </option>
             {usersFromServer.map(user => (
