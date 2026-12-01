@@ -1,1 +1,1 @@
-export const TodoList = () => {};
+export { TodoList } from '../../App';
