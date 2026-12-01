@@ -1,5 +1,5 @@
 import './App.scss';
-import { TodoList } from './components/TodoList';
+import { TodoInfo } from './components/TodoInfo';
 import todosFromServer from './api/todos';
 import usersFromServer from './api/users';
 import { useState } from 'react';
@@ -9,6 +9,20 @@ const preparedTodos = todosFromServer.map(todo => ({
   ...todo,
   user: usersFromServer.find(user => todo.userId === user.id)!,
 }));
+
+type TodoListProps = {
+  todos: Todo[];
+};
+
+export const TodoList: React.FC<TodoListProps> = ({ todos }) => {
+  return (
+    <section className="TodoList">
+      {todos.map(todo => (
+        <TodoInfo key={todo.id} todo={todo} />
+      ))}
+    </section>
+  );
+};
 
 export const App = () => {
   const [todos, setTodos] = useState<Todo[]>(preparedTodos);
