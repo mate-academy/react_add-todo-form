@@ -17,8 +17,8 @@ export const App = () => {
   const [user, setUser] = useState(0);
   const [userError, setUserError] = useState(false);
 
-  function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
-    e.preventDefault();
+  function handleSubmit(submitEvent: React.FormEvent<HTMLFormElement>) {
+    submitEvent.preventDefault();
 
     if (!title.trim()) {
       setTitleError(true);
@@ -60,9 +60,9 @@ export const App = () => {
             data-cy="titleInput"
             id="title"
             placeholder="Enter a title"
-            onChange={e => {
-              const normalizedValue = e.target.value.replace(
-                /[^a-zа-щьюяіїєґ0-9 ]/gi,
+            onChange={changeEvent => {
+              const normalizedValue = changeEvent.target.value.replace(
+                /[^a-zабвгґдеєжзиіїйклмнопрстуфхцчшщьюя0-9 ]/gi,
                 '',
               );
 
@@ -79,8 +79,8 @@ export const App = () => {
             data-cy="userSelect"
             id="user"
             value={user}
-            onChange={e => {
-              setUser(Number(e.target.value));
+            onChange={changeEvent => {
+              setUser(Number(changeEvent.target.value));
               setUserError(false);
             }}
           >
