@@ -30,7 +30,7 @@ const getPreparedTodos = (): Todo[] => {
 export const App: FC = () => {
   const [todos, setTodos] = useState<Todo[]>(getPreparedTodos);
   const [title, setTitle] = useState('');
-  const [userId, setUserId] = useState(0);
+  const [userId, setUserId] = useState('');
   const [hasTitleError, setHasTitleError] = useState(false);
   const [hasUserError, setHasUserError] = useState(false);
 
@@ -40,7 +40,7 @@ export const App: FC = () => {
   };
 
   const handleUserChange = (event: ChangeEvent<HTMLSelectElement>) => {
-    setUserId(Number(event.target.value));
+    setUserId(event.target.value);
     setHasUserError(false);
   };
 
@@ -48,7 +48,7 @@ export const App: FC = () => {
     event.preventDefault();
 
     const trimmedTitle = title.trim();
-    const selectedUser = getUserById(userId);
+    const selectedUser = userId === '' ? null : getUserById(Number(userId));
     const isTitleEmpty = trimmedTitle === '';
     const isUserMissing = selectedUser === null;
 
@@ -71,7 +71,7 @@ export const App: FC = () => {
 
     setTodos(currentTodos => [...currentTodos, newTodo]);
     setTitle('');
-    setUserId(0);
+    setUserId('');
   };
 
   return (
@@ -103,7 +103,7 @@ export const App: FC = () => {
             value={userId}
             onChange={handleUserChange}
           >
-            <option value="0" disabled>
+            <option value="" disabled>
               Choose a user
             </option>
 
