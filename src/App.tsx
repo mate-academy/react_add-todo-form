@@ -41,17 +41,13 @@ export const App = () => {
       return;
     }
 
-    const selectedUser = users.find(
-      user => user.id === Number(userId),
-    );
+    const selectedUser = users.find(user => user.id === Number(userId));
 
     if (!selectedUser) {
       return;
     }
 
-    const maxId = Math.max(
-      ...todos.map(todo => todo.id),
-    );
+    const maxId = Math.max(...todos.map(todo => todo.id));
 
     const newTodo: Todo = {
       id: maxId + 1,
@@ -101,11 +97,7 @@ export const App = () => {
             }}
           />
 
-          {titleError && (
-            <span className="error">
-              Please enter a title
-            </span>
-          )}
+          {titleError && <span className="error">Please enter a title</span>}
         </div>
 
         <div className="field">
@@ -120,9 +112,7 @@ export const App = () => {
               setUserError(false);
             }}
           >
-            <option value="0">
-              Choose a user
-            </option>
+            <option value="0">Choose a user</option>
 
             {users.map(user => (
               <option value={user.id} key={user.id}>
@@ -131,11 +121,7 @@ export const App = () => {
             ))}
           </select>
 
-          {userError && (
-            <span className="error">
-              Please choose a user
-            </span>
-          )}
+          {userError && <span className="error">Please choose a user</span>}
         </div>
 
         <button type="submit" data-cy="submitButton">
