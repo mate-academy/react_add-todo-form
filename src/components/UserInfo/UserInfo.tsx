@@ -1,4 +1,4 @@
-import { User } from '../../App';
+import { User } from '../../type/Todo';
 
 type Props = {
   user: User;

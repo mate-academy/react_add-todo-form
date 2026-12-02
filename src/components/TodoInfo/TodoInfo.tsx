@@ -1,4 +1,4 @@
-import { Todo } from '../../App';
+import { Todo } from '../../type/Todo';
 import usersFromServer from '../../api/users';
 import { UserInfo } from '../UserInfo';
 
@@ -7,7 +7,7 @@ type Props = {
 };
 
 export const TodoInfo: React.FC<Props> = ({ todo }) => {
-  const user = usersFromServer.find(u => u.id === todo.userId);
+  const user = todo.user || usersFromServer.find(u => u.id === todo.userId);
 
   return (
     <article

@@ -1,4 +1,5 @@
-import { Todo } from '../../App';
+import { Todo } from '../../type/Todo';
+
 import { TodoInfo } from '../TodoInfo';
 
 type Props = {

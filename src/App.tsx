@@ -4,20 +4,7 @@ import usersFromServer from './api/users';
 import todosFromServer from './api/todos';
 import { useState } from 'react';
 import { TodoList } from './components/TodoList/TodoList';
-
-export interface User {
-  id: number;
-  name: string;
-  username: string;
-  email: string;
-  user?: User | null;
-}
-export interface Todo {
-  id: number;
-  title: string;
-  completed: boolean;
-  userId: number;
-}
+import { User } from './type/Todo';
 
 export const App = () => {
   const [text, setText] = useState('');
@@ -25,6 +12,7 @@ export const App = () => {
   const [opt, setOpt] = useState('0');
   const [opterror, setOptError] = useState(false);
   const [tods, setTods] = useState(todosFromServer);
+  const foundUser = usersFromServer.find(u => u.id === +opt) || null;
 
   function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -54,6 +42,7 @@ export const App = () => {
       title: text,
       completed: false,
       userId: +opt,
+      user: foundUser,
     };
 
     setTods([...tods, add]);
