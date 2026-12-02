@@ -9,8 +9,8 @@ type Props = {
 export const TodoList: React.FC<Props> = ({ todos }) => {
   return (
     <section className="TodoList">
-      {todos.map((e: Todo) => {
-        return <TodoInfo key={e.id} todo={e} />;
+      {todos.map((todo: Todo) => {
+        return <TodoInfo key={todo.id} todo={todo} />;
       })}
     </section>
   );

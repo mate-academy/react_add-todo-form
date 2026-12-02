@@ -4,19 +4,27 @@ import usersFromServer from './api/users';
 import todosFromServer from './api/todos';
 import { useState } from 'react';
 import { TodoList } from './components/TodoList/TodoList';
-import { User } from './type/Todo';
+import { Todo, User } from './type/Todo';
 
 export const App = () => {
+  function getUserById(userId: number): User {
+    return usersFromServer.find(user => user.id === userId)!;
+  }
+
+  const initialTodos: Todo[] = todosFromServer.map(todo => ({
+    ...todo,
+    user: getUserById(todo.userId),
+  }));
+
   const [text, setText] = useState('');
   const [texterror, setTextError] = useState(false);
   const [opt, setOpt] = useState('0');
   const [opterror, setOptError] = useState(false);
-  const [tods, setTods] = useState(todosFromServer);
-  const foundUser = usersFromServer.find(u => u.id === +opt) || null;
+
+  const [todos, setTodos] = useState<Todo[]>(initialTodos);
 
   function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const idmax = Math.max(...tods.map(e => +e.id));
 
     if (text === '' && opt === '0') {
       setTextError(true);
@@ -37,15 +45,17 @@ export const App = () => {
       return;
     }
 
-    const add = {
+    const idmax = todos.length > 0 ? Math.max(...todos.map(e => +e.id)) : 0;
+
+    const add: Todo = {
       id: idmax + 1,
       title: text,
       completed: false,
       userId: +opt,
-      user: foundUser,
+      user: getUserById(+opt),
     };
 
-    setTods([...tods, add]);
+    setTodos([...todos, add]);
 
     setText('');
     setOpt('0');
@@ -87,7 +97,7 @@ export const App = () => {
               </option>
             ))}
           </select>
-          ;{opterror && <span className="error">Please choose a user</span>}
+          {opterror && <span className="error">Please choose a user</span>}
         </div>
 
         <button type="submit" data-cy="submitButton">
@@ -95,7 +105,7 @@ export const App = () => {
         </button>
       </form>
 
-      <TodoList todos={tods} />
+      <TodoList todos={todos} />
     </div>
   );
 };

@@ -1,5 +1,4 @@
 import { Todo } from '../../type/Todo';
-import usersFromServer from '../../api/users';
 import { UserInfo } from '../UserInfo';
 
 type Props = {
@@ -7,8 +6,6 @@ type Props = {
 };
 
 export const TodoInfo: React.FC<Props> = ({ todo }) => {
-  const user = todo.user || usersFromServer.find(u => u.id === todo.userId);
-
   return (
     <article
       data-id={todo.id}
@@ -16,7 +13,7 @@ export const TodoInfo: React.FC<Props> = ({ todo }) => {
     >
       <h2 className="TodoInfo__title">{todo.title}</h2>
 
-      {user && <UserInfo user={user} />}
+      <UserInfo user={todo.user} />
     </article>
   );
 };
