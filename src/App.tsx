@@ -7,10 +7,15 @@ import { TodoList } from './components/TodoList';
 import { useState } from 'react';
 import { Todo } from './components/types/Todo';
 
-const initialTodos = todosFromServer.map(todo => ({
-  ...todo,
-  user: usersFromServer.find(user => user.id === todo.userId) || null,
-}));
+const initialTodos: Todo[] = todosFromServer.reduce<Todo[]>((acc, todo) => {
+  const user = usersFromServer.find(u => u.id === todo.userId);
+
+  if (user) {
+    acc.push({ ...todo, user });
+  }
+
+  return acc;
+}, []);
 
 export const App = () => {
   const [todos, setTodos] = useState<Todo[]>(initialTodos);
@@ -44,6 +49,12 @@ export const App = () => {
       return;
     }
 
+    const selectedUser = usersFromServer.find(user => user.id === userId);
+
+    if (!selectedUser) {
+      return;
+    }
+
     const maxId =
       todos.length > 0 ? Math.max(...todos.map(todo => todo.id)) : 0;
 
@@ -52,7 +63,7 @@ export const App = () => {
       title: title.trim(),
       userId,
       completed: false,
-      user: usersFromServer.find(user => user.id === userId) || null,
+      user: selectedUser,
     };
 
     setTodos(prevTodos => [...prevTodos, newTodo]);
@@ -66,7 +77,7 @@ export const App = () => {
 
       <form action="/api/todos" method="POST" onSubmit={handleSubmit}>
         <div className="field">
-          <label htmlFor="titleInpet">Title: </label>
+          <label htmlFor="titleInput">Title: </label>
           <input
             id="titleInput"
             type="text"
