@@ -2,7 +2,6 @@ import './App.scss';
 
 import usersFromServer from './api/users';
 import todosFromServer from './api/todos';
-import classNames from 'classnames';
 import { useState } from 'react';
 import { TodoList } from './components/TodoList';
 
@@ -36,7 +35,7 @@ export const App = () => {
       setUserSelectId(0);
       setTodoId(todoId + 1);
     } else {
-      setTitleError(!titleValue);
+      setTitleError(!titleValue.trim());
       setUserSelectError(!(userSelectId > 0));
     }
 
@@ -61,13 +60,7 @@ export const App = () => {
               setTitleError(false);
             }}
           />
-          <span
-            className={classNames('error', {
-              disabled: !titleError,
-            })}
-          >
-            Please enter a title
-          </span>
+          {titleError && <span className="error">Please enter a title</span>}
         </div>
 
         <div className="field">
@@ -91,13 +84,9 @@ export const App = () => {
             ))}
           </select>
 
-          <span
-            className={classNames('error', {
-              disabled: !userSelectError,
-            })}
-          >
-            Please choose a user
-          </span>
+          {userSelectError && (
+            <span className="error">Please choose a user</span>
+          )}
         </div>
 
         <button type="submit" data-cy="submitButton">
