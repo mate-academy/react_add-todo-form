@@ -6,13 +6,18 @@ import { useState } from 'react';
 import { TodoList } from './components/TodoList';
 
 export const App = () => {
+  const todosWithUsers = todosFromServer.map(todo => ({
+    ...todo,
+    user: usersFromServer.find(currUser => currUser.id === todo.userId),
+  }));
+
   const [userSelectError, setUserSelectError] = useState(false);
   const [titleError, setTitleError] = useState(false);
 
   const [titleValue, setTitleValue] = useState('');
   const [userSelectId, setUserSelectId] = useState(0);
 
-  const [todos, setTodos] = useState(todosFromServer);
+  const [todos, setTodos] = useState(todosWithUsers);
   const [todoId, setTodoId] = useState(
     Math.max(...todos.map(todo => todo.id)) + 1,
   );

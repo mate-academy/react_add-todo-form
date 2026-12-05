@@ -3,7 +3,7 @@ export type Todo = {
   title: string;
   userId: number;
   completed: boolean;
-  user?: {
+  user: {
     id: number;
     name: string;
     username: string;
