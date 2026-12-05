@@ -7,14 +7,15 @@ import { TodoList } from './components/TodoList';
 import { Todo } from './types/Todo';
 import { User } from './types/User';
 
-function getUserById(userId: number): User | null {
-  return usersFromServer.find(user => user.id === userId) || null;
+function getUserById(userId: number): User | undefined {
+  return usersFromServer.find(user => user.id === userId);
 }
 
-const initialTodos: Todo[] = todosFromServer.map(todo => ({
-  ...todo,
-  user: getUserById(todo.userId),
-}));
+const initialTodos: Todo[] = todosFromServer.flatMap(todo => {
+  const user = getUserById(todo.userId);
+
+  return user ? [{ ...todo, user }] : [];
+});
 
 function getNewTodoId(todos: Todo[]) {
   const maxId = Math.max(0, ...todos.map(todo => todo.id));
@@ -50,11 +51,12 @@ export const App = () => {
     event.preventDefault();
 
     const trimmedTitle = title.trim();
+    const user = getUserById(userId);
 
     setHasTitleError(!trimmedTitle);
-    setHasUserIdError(!userId);
+    setHasUserIdError(!user);
 
-    if (!trimmedTitle || !userId) {
+    if (!trimmedTitle || !user) {
       return;
     }
 
@@ -65,7 +67,7 @@ export const App = () => {
         title: trimmedTitle,
         completed: false,
         userId,
-        user: getUserById(userId),
+        user,
       },
     ]);
 
@@ -95,10 +97,10 @@ export const App = () => {
           <select
             id="todo-user"
             data-cy="userSelect"
-            value={userId}
+            value={userId || ''}
             onChange={handleUserIdChange}
           >
-            <option value="0" disabled>
+            <option value="" disabled>
               Choose a user
             </option>
 
