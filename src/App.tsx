@@ -29,7 +29,7 @@ export const App = () => {
   const [title, setTitle] = useState('');
   const [hasTitleError, setHasTitleError] = useState(false);
 
-  const [userId, setUserId] = useState(0);
+  const [userId, setUserId] = useState('');
   const [hasUserIdError, setHasUserIdError] = useState(false);
 
   const handleTitleChange = (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -38,20 +38,20 @@ export const App = () => {
   };
 
   const handleUserIdChange = (event: React.ChangeEvent<HTMLSelectElement>) => {
-    setUserId(+event.target.value);
+    setUserId(event.target.value);
     setHasUserIdError(false);
   };
 
   const resetForm = () => {
     setTitle('');
-    setUserId(0);
+    setUserId('');
   };
 
   const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
 
     const trimmedTitle = title.trim();
-    const user = getUserById(userId);
+    const user = getUserById(+userId);
 
     setHasTitleError(!trimmedTitle);
     setHasUserIdError(!user);
@@ -66,7 +66,7 @@ export const App = () => {
         id: getNewTodoId(currentTodos),
         title: trimmedTitle,
         completed: false,
-        userId,
+        userId: user.id,
         user,
       },
     ]);
@@ -97,7 +97,7 @@ export const App = () => {
           <select
             id="todo-user"
             data-cy="userSelect"
-            value={userId || ''}
+            value={userId}
             onChange={handleUserIdChange}
           >
             <option value="" disabled>
