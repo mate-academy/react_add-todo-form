@@ -8,7 +8,7 @@ import { TodoList } from './components/TodoList';
 export const App = () => {
   const todosWithUsers = todosFromServer.map(todo => ({
     ...todo,
-    user: usersFromServer.find(currUser => currUser.id === todo.userId),
+    user: usersFromServer.find(currUser => currUser.id === todo.userId)!,
   }));
 
   const [userSelectError, setUserSelectError] = useState(false);
@@ -25,7 +25,9 @@ export const App = () => {
   function formSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
-    const user = usersFromServer.find(currUser => currUser.id === userSelectId);
+    const user = usersFromServer.find(
+      currUser => currUser.id === userSelectId,
+    )!;
     const newTodo = {
       id: todoId,
       title: titleValue,
