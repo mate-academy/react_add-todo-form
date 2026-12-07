@@ -1,8 +1,7 @@
-import type { User } from '../../types/User';
 import { Options } from './Options';
 
 type Props = {
-  users: User[];
+  users: { id: number; name: string }[];
   onChange: (userId: number) => void;
   value: number;
 };

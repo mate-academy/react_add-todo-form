@@ -1,6 +1,9 @@
-import type { User } from '../../types/User';
-
-type Props = { user: User };
+type Props = {
+  user: {
+    name: string;
+    email: string;
+  };
+};
 
 export const UserInfo: React.FC<Props> = ({ user }) => {
   return (

@@ -1,7 +1,18 @@
 import { TodoInfo } from '../TodoInfo';
-import type { Todo } from '../../types/Todo';
 
-type Props = { todos: Todo[] };
+type Props = {
+  todos: {
+    id: number;
+    title: string;
+    completed: boolean;
+    userId: number;
+    user: {
+      id: number;
+      name: string;
+      email: string;
+    };
+  }[];
+};
 
 export const TodoList: React.FC<Props> = ({ todos }) => {
   return (
