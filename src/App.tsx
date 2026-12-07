@@ -9,7 +9,7 @@ import type { Todo } from './types/Todo';
 const matchTasks = todosFromServer.map(todo => {
   return {
     ...todo,
-    user: usersFromServer.find(user => user.id === todo.userId),
+    user: usersFromServer.find(user => user.id === todo.userId)!,
   };
 });
 
@@ -28,7 +28,7 @@ export const App = () => {
   const [title, setTitle] = useState('');
 
   function findUser(selectedId: number) {
-    const neededUser = usersFromServer.find(user => user.id === selectedId);
+    const neededUser = usersFromServer.find(user => user.id === selectedId)!;
 
     return {
       id: getMaxId(todos),
