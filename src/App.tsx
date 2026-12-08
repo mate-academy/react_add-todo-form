@@ -1,7 +1,10 @@
 import { useState } from "react";
+import type { FormEvent } from "react";
 import "./App.scss";
-import usersFromServer from "./api/users";
+
+import usersFromServer, { type User } from "./api/users";
 import todosFromServer from "./api/todos";
+import type { Todo } from "./Types/Todos";
 import { TodoList } from "./components/TodoList";
 
 export const App = () => {
@@ -9,9 +12,12 @@ export const App = () => {
   const [titleError, setTitleError] = useState(false);
   const [userError, setUserError] = useState(false);
   const [selectedUserId, setSelectedUserId] = useState(0);
-  const [todos, setTodos] = useState(
+
+  const [todos, setTodos] = useState<Todo[]>(
     todosFromServer.map((todo) => {
-      const user = usersFromServer.find((user) => user.id === todo.userId);
+      const user = usersFromServer.find(
+        (candidateUser) => candidateUser.id === todo.userId,
+      ) as User;
 
       return {
         ...todo,
@@ -20,7 +26,7 @@ export const App = () => {
     }),
   );
 
-  const handleSubmit = (event) => {
+  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
 
     if (!title.trim()) {
@@ -37,11 +43,11 @@ export const App = () => {
 
     const selectedUser = usersFromServer.find(
       (user) => user.id === selectedUserId,
-    );
+    ) as User;
 
     const newId = Math.max(...todos.map((todo) => todo.id)) + 1;
 
-    const newTodo = {
+    const newTodo: Todo = {
       id: newId,
       title: title,
       completed: false,
@@ -53,6 +59,7 @@ export const App = () => {
     setTitle("");
     setSelectedUserId(0);
   };
+
   return (
     <div className="App">
       <h1>Add todo form</h1>
@@ -74,6 +81,7 @@ export const App = () => {
               setTitleError(false);
             }}
           />
+
           {titleError && <span className="error">Please enter a title</span>}
         </div>
 
@@ -107,6 +115,7 @@ export const App = () => {
           Add
         </button>
       </form>
+
       <TodoList todos={todos} />
     </div>
   );

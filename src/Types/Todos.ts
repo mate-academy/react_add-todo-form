@@ -1,4 +1,4 @@
-import { User } from "../api/users";
+import { User } from '../api/users';
 
 export interface Todo {
   id: number;
