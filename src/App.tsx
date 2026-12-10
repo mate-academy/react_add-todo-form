@@ -8,7 +8,9 @@ import { Todo } from './types';
 
 export const App = () => {
   function findUser(li: Todo) {
-    const user = usersFromServer.find(u => u.id === li.userId);
+    const user = usersFromServer.find(
+      userFromServer => userFromServer.id === li.userId,
+    );
 
     if (!user) {
       throw new Error(`User not found`);
@@ -23,7 +25,7 @@ export const App = () => {
   const firstTodo = todosFromServer.map(todo => findUser(todo));
   const [todos, setTodos] = useState(firstTodo);
   const [inputTitle, setInputTitle] = useState('');
-  const [checkedValue, setCheckedValue] = useState(0);
+  const [checkedValue, setCheckedValue] = useState('');
 
   const [hasUser, setHasUser] = useState(true);
   const [hasTitle, setHasTitle] = useState(true);
@@ -59,7 +61,7 @@ export const App = () => {
     };
 
     setTodos([...todos, findUser(newTodo)]);
-    setCheckedValue(0);
+    setCheckedValue('');
     setInputTitle('');
   }
 
@@ -79,15 +81,13 @@ export const App = () => {
       return;
     }
 
-    const isTitleValid = titleText !== '';
-
-    setHasTitle(isTitleValid);
+    setHasTitle(true);
   }
 
   function handleChangeSelect(event: React.ChangeEvent<HTMLSelectElement>) {
     const user = event.currentTarget.value;
 
-    setCheckedValue(+user);
+    setCheckedValue(user);
 
     if (hasUser) {
       return;
@@ -104,6 +104,7 @@ export const App = () => {
 
       <form onSubmit={handleButton} action="/api/todos" method="POST">
         <div className="field">
+          <label htmlFor="title">Enter title of todo task </label>
           <input
             type="text"
             data-cy="titleInput"
@@ -111,18 +112,21 @@ export const App = () => {
             placeholder="Enter title"
             value={inputTitle}
             onChange={handleChangeInput}
+            id="title"
           />
           {hasTitle || <span className="error">Please enter a title</span>}
         </div>
 
         <div className="field">
+          <label htmlFor="user">Choose person of todo task </label>
           <select
             data-cy="userSelect"
             value={checkedValue}
             onChange={handleChangeSelect}
             name="user"
+            id="user"
           >
-            <option value="0" disabled>
+            <option value="" disabled>
               Choose a user
             </option>
             {usersFromServer.map(user => (

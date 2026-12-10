@@ -6,14 +6,14 @@ type Props = {
   todo: FullTodo;
 };
 
-export const TodoInfo = ({ todo }: Props, key: number) => {
+export const TodoInfo = ({ todo }: Props) => {
   return (
     <article
       data-id={todo.id}
       className={classNames('TodoInfo', {
         'TodoInfo--completed': todo.completed,
       })}
-      key={key}
+      key={todo.id}
     >
       <h2 className="TodoInfo__title">{todo.title}</h2>
       <UserInfo user={todo.user} />

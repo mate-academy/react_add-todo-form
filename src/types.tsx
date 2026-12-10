@@ -12,10 +12,6 @@ export type Todo = {
   userId: number;
 };
 
-export type FullTodo = {
-  id: number;
-  title: string;
-  completed: boolean;
-  userId: number;
+export type FullTodo = Todo & {
   user: User;
 };
