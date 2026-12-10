@@ -1,27 +1,137 @@
 import './App.scss';
+import { TodoList } from './components/TodoList';
 
-// import usersFromServer from './api/users';
-// import todosFromServer from './api/todos';
+import usersFromServer from './api/users';
+import todosFromServer from './api/todos';
+import { useState } from 'react';
+import { Todo } from './types';
 
 export const App = () => {
+  function findUser(li: Todo) {
+    const user = usersFromServer.find(u => u.id === li.userId);
+
+    if (!user) {
+      throw new Error(`User not found`);
+    }
+
+    return {
+      ...li,
+      user,
+    };
+  }
+
+  const firstTodo = todosFromServer.map(todo => findUser(todo));
+  const [todos, setTodos] = useState(firstTodo);
+  const [inputTitle, setInputTitle] = useState('');
+  const [checkedValue, setCheckedValue] = useState(0);
+
+  const [hasUser, setHasUser] = useState(true);
+  const [hasTitle, setHasTitle] = useState(true);
+
+  function handleButton(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+
+    const form = event.currentTarget;
+    const formData = new FormData(form);
+
+    const title = formData.get('title');
+    const user = formData.get('user');
+
+    const titleText = typeof title === 'string' ? title.trim() : '';
+
+    const isTitleValid = titleText !== '';
+    const isUserValid = user !== null && user !== '';
+
+    setHasTitle(isTitleValid);
+    setHasUser(isUserValid);
+
+    if (!isTitleValid || !isUserValid) {
+      return;
+    }
+
+    const biggestId = Math.max(...todos.map(t => t.id));
+
+    const newTodo: Todo = {
+      id: biggestId + 1,
+      title: titleText,
+      completed: false,
+      userId: +user,
+    };
+
+    setTodos([...todos, findUser(newTodo)]);
+    setCheckedValue(0);
+    setInputTitle('');
+  }
+
+  function handleChangeInput(event: React.FormEvent<HTMLInputElement>) {
+    const title = event.currentTarget.value;
+    const titleText = typeof title === 'string' ? title : '';
+
+    const regex = /^([a-z]|[A-Z]|[0-9]|[а-я]|[А-Я]|[\s]){1,}$/;
+
+    if (!regex.test(titleText)) {
+      setInputTitle(titleText.replace(/[^a-zA-Z0-9а-яА-Я\s]/, ''));
+    } else {
+      setInputTitle(titleText);
+    }
+
+    if (hasTitle) {
+      return;
+    }
+
+    const isTitleValid = titleText !== '';
+
+    setHasTitle(isTitleValid);
+  }
+
+  function handleChangeSelect(event: React.ChangeEvent<HTMLSelectElement>) {
+    const user = event.currentTarget.value;
+
+    setCheckedValue(+user);
+
+    if (hasUser) {
+      return;
+    }
+
+    const isUserValid = user !== null && user !== '';
+
+    setHasUser(isUserValid);
+  }
+
   return (
     <div className="App">
       <h1>Add todo form</h1>
 
-      <form action="/api/todos" method="POST">
+      <form onSubmit={handleButton} action="/api/todos" method="POST">
         <div className="field">
-          <input type="text" data-cy="titleInput" />
-          <span className="error">Please enter a title</span>
+          <input
+            type="text"
+            data-cy="titleInput"
+            name="title"
+            placeholder="Enter title"
+            value={inputTitle}
+            onChange={handleChangeInput}
+          />
+          {hasTitle || <span className="error">Please enter a title</span>}
         </div>
 
         <div className="field">
-          <select data-cy="userSelect">
+          <select
+            data-cy="userSelect"
+            value={checkedValue}
+            onChange={handleChangeSelect}
+            name="user"
+          >
             <option value="0" disabled>
               Choose a user
             </option>
+            {usersFromServer.map(user => (
+              <option value={user.id} key={user.id}>
+                {user.name}
+              </option>
+            ))}
           </select>
-
-          <span className="error">Please choose a user</span>
+          {hasUser || <span className="error">Please choose a user</span>}
         </div>
 
         <button type="submit" data-cy="submitButton">
@@ -29,33 +139,7 @@ export const App = () => {
         </button>
       </form>
 
-      <section className="TodoList">
-        <article data-id="1" className="TodoInfo TodoInfo--completed">
-          <h2 className="TodoInfo__title">delectus aut autem</h2>
-
-          <a className="UserInfo" href="mailto:Sincere@april.biz">
-            Leanne Graham
-          </a>
-        </article>
-
-        <article data-id="15" className="TodoInfo TodoInfo--completed">
-          <h2 className="TodoInfo__title">delectus aut autem</h2>
-
-          <a className="UserInfo" href="mailto:Sincere@april.biz">
-            Leanne Graham
-          </a>
-        </article>
-
-        <article data-id="2" className="TodoInfo">
-          <h2 className="TodoInfo__title">
-            quis ut nam facilis et officia qui
-          </h2>
-
-          <a className="UserInfo" href="mailto:Julianne.OConner@kory.org">
-            Patricia Lebsack
-          </a>
-        </article>
-      </section>
+      <TodoList todos={todos} />
     </div>
   );
 };
