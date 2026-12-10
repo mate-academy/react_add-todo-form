@@ -1,18 +1,22 @@
-import { Todo } from '../../types/Todo';
-import { User } from '../../types/User';
 import { useState } from 'react';
 
 type Props = {
-  users: User[];
+  users: {
+    id: number;
+    name: string;
+    username: string;
+    email: string;
+  }[];
   newId: number;
-  addTodo: (todo: Todo) => void;
+  addTodo: (todo: {
+    id: number;
+    title: string;
+    completed: boolean;
+    userId: number;
+  }) => void;
 };
 
 export const NewTodoForm: React.FC<Props> = ({ users, newId, addTodo }) => {
-  function getUser(id: number): User {
-    return users.find(user => user.id === id) as User;
-  }
-
   const [hasTitleError, setHasTitleError] = useState(false);
   const [hasUserError, setHasUserError] = useState(false);
 
@@ -38,7 +42,6 @@ export const NewTodoForm: React.FC<Props> = ({ users, newId, addTodo }) => {
       title: title,
       completed: false,
       userId: userId,
-      user: getUser(userId),
     });
 
     setTitle('');
@@ -51,18 +54,15 @@ export const NewTodoForm: React.FC<Props> = ({ users, newId, addTodo }) => {
     const value = event.target.value;
 
     setTitle(value);
-    if (value.trim()) {
-      setHasTitleError(false);
-    }
+    setHasTitleError(false);
   };
 
   const onChangeUserSelect = (event: React.ChangeEvent<HTMLSelectElement>) => {
     const value = event.target.value;
 
     setSelectedUserId(value);
-    if (value) {
-      setHasUserError(false);
-    }
+
+    setHasUserError(false);
   };
 
   return (
@@ -81,7 +81,7 @@ export const NewTodoForm: React.FC<Props> = ({ users, newId, addTodo }) => {
       </div>
 
       <div className="field">
-        <label htmlFor="userSelect">Title</label>
+        <label htmlFor="userSelect">User</label>
         <select
           id="userSelect"
           data-cy="userSelect"

@@ -11,7 +11,7 @@ import { User } from './types/User';
 function prepareTodos(): Todo[] {
   return todosFromServer.map(todo => ({
     ...todo,
-    user: usersFromServer.find(user => user.id === todo.userId),
+    user: { ...usersFromServer.find(user => user.id === todo.userId) } as User,
   }));
 }
 
@@ -19,13 +19,24 @@ function getUsers(): User[] {
   return usersFromServer.map(user => ({ ...user }));
 }
 
+function getUser(id: number): User {
+  return getUsers().find(user => user.id === id) as User;
+}
+
 export const App = () => {
   const [currentTodos, setCurrentTodos] = useState(prepareTodos());
 
   const newId = +Math.max(...currentTodos.map(todo => todo.id)) + 1;
 
-  const addTodo = (newTodo: Todo) => {
-    setCurrentTodos(current => [...current, newTodo]);
+  const addTodo = (newTodo: {
+    id: number;
+    title: string;
+    completed: boolean;
+    userId: number;
+  }) => {
+    const enrichedToDo = { ...newTodo, user: getUser(newTodo.userId) } as Todo;
+
+    setCurrentTodos(current => [...current, enrichedToDo]);
   };
 
   return (
