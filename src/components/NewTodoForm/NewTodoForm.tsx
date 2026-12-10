@@ -51,20 +51,26 @@ export const NewTodoForm: React.FC<Props> = ({ users, newId, addTodo }) => {
     const value = event.target.value;
 
     setTitle(value);
-    setHasTitleError(!value.trim());
+    if (value.trim()) {
+      setHasTitleError(false);
+    }
   };
 
   const onChangeUserSelect = (event: React.ChangeEvent<HTMLSelectElement>) => {
     const value = event.target.value;
 
     setSelectedUserId(value);
-    setHasUserError(!value);
+    if (value) {
+      setHasUserError(false);
+    }
   };
 
   return (
     <form action="/api/todos" method="POST" onSubmit={onAdd}>
       <div className="field">
+        <label htmlFor="titleInput">Title</label>
         <input
+          id="titleInput"
           type="text"
           data-cy="titleInput"
           value={title}
@@ -75,10 +81,13 @@ export const NewTodoForm: React.FC<Props> = ({ users, newId, addTodo }) => {
       </div>
 
       <div className="field">
+        <label htmlFor="userSelect">Title</label>
         <select
+          id="userSelect"
           data-cy="userSelect"
           onChange={onChangeUserSelect}
           value={selectedUserId}
+          required
         >
           <option value="">Choose a user</option>
           {users.map(user => (
