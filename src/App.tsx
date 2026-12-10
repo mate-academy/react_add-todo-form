@@ -5,9 +5,10 @@ import usersFromServer from './api/users';
 import todosFromServer from './api/todos';
 import { Todo } from './types/Todo';
 import { useState } from 'react';
+import { User } from './types/User';
 
 function getUserById(userId: number) {
-  return usersFromServer.find(user => user.id === userId) || null;
+  return usersFromServer.find(user => user.id === userId) as User;
 }
 
 const initialTodos: Todo[] = todosFromServer.map(todo => ({
@@ -18,7 +19,7 @@ const initialTodos: Todo[] = todosFromServer.map(todo => ({
 export const App = () => {
   const [todos, setTodos] = useState(initialTodos);
   const [title, setTitle] = useState('');
-  const [userId, setUserId] = useState(0);
+  const [userId, setUserId] = useState('');
   const [titleError, setTitleError] = useState(false);
   const [userError, setUserError] = useState(false);
 
@@ -33,11 +34,11 @@ export const App = () => {
       setTitleError(true);
     }
 
-    if (userId === 0) {
+    if (!userId) {
       setUserError(true);
     }
 
-    if (!title.trim() || userId === 0) {
+    if (!title.trim() || !userId) {
       return;
     }
 
@@ -45,13 +46,13 @@ export const App = () => {
       id: getMaxId(),
       title,
       completed: false,
-      userId,
-      user: getUserById(userId),
+      userId: +userId,
+      user: getUserById(+userId),
     };
 
     setTodos(current => [...current, newTodo]);
     setTitle('');
-    setUserId(0);
+    setUserId('');
   }
 
   return (
@@ -60,8 +61,11 @@ export const App = () => {
 
       <form action="/api/todos" method="POST" onSubmit={handleSubmit}>
         <div className="field">
+          <label htmlFor="title">Title: </label>
           <input
+            placeholder="Enter a title"
             type="text"
+            id="title"
             data-cy="titleInput"
             value={title}
             onChange={event => {
@@ -73,15 +77,17 @@ export const App = () => {
         </div>
 
         <div className="field">
+          <label htmlFor="user">User: </label>
           <select
+            id="user"
             data-cy="userSelect"
             value={userId}
             onChange={event => {
-              setUserId(+event.target.value);
+              setUserId(event.target.value);
               setUserError(false);
             }}
           >
-            <option value="0" disabled>
+            <option value="" disabled>
               Choose a user
             </option>
             {usersFromServer.map(user => (
