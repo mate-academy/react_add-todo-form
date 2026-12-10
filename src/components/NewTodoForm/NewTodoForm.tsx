@@ -87,7 +87,6 @@ export const NewTodoForm: React.FC<Props> = ({ users, newId, addTodo }) => {
           data-cy="userSelect"
           onChange={onChangeUserSelect}
           value={selectedUserId}
-          required
         >
           <option value="">Choose a user</option>
           {users.map(user => (
