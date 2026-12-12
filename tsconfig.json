@@ -4,6 +4,8 @@
     "src"
   ],
   "compilerOptions": {
+    "target": "esnext",
+    "moduleResolution" : "bundler",
     "sourceMap": false,
     "types": ["node", "cypress"]
   }
