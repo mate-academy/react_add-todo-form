@@ -54,17 +54,13 @@ export const Form: React.FC<Props> = ({ users, onSubmit }) => {
   const handleTitleChange = (value: string) => {
     setTitle(value);
 
-    if (value.trim()) {
-      setTitleError(false);
-    }
+    setTitleError(false);
   };
 
   const handleUserIdChange = (id: number) => {
     setUserId(id);
 
-    if (id) {
-      setUserError(false);
-    }
+    setUserError(false);
   };
 
   return (

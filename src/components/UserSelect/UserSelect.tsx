@@ -22,6 +22,7 @@ export const UserSelect: React.FC<Props> = ({
 
         <div className="select">
           <select
+            id="userSelect"
             data-cy="userSelect"
             value={userId}
             onChange={event => onChange(+event.target.value)}

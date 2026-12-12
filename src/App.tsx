@@ -8,24 +8,24 @@ import { TodoList } from './components/TodoList';
 import { Todo } from './types/todo';
 
 const todosWithUsers: Todo[] = todosFromServer.map(todo => {
-  const user = userFromServer.find(u => u.id == todo.userId);
+  const findedUser = userFromServer.find(user => user.id == todo.userId);
 
   return {
     ...todo,
-    user: user!,
+    user: findedUser!,
   };
 });
 
 export const App = () => {
   const [todos, setTodos] = useState(todosWithUsers);
 
-  const addTodo = (todo: Todo) => {
-    const maxId = Math.max(...todos.map(t => t.id));
+  const addTodo = (newTodo: Todo) => {
+    const maxId = Math.max(...todos.map(todo => todo.id));
 
     setTodos(currentTodos => [
       ...currentTodos,
       {
-        ...todo,
+        ...newTodo,
         id: maxId + 1,
       },
     ]);
