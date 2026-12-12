@@ -51,7 +51,7 @@ export const App = () => {
       return;
     }
 
-    const biggestId = Math.max(...todos.map(t => t.id));
+    const biggestId = Math.max(...todos.map(todo => todo.id));
 
     const newTodo: Todo = {
       id: biggestId + 1,
@@ -69,10 +69,10 @@ export const App = () => {
     const title = event.currentTarget.value;
     const titleText = typeof title === 'string' ? title : '';
 
-    const regex = /^([a-z]|[A-Z]|[0-9]|[а-я]|[А-Я]|[\s]){1,}$/;
+    const regex = /^([a-z]|[A-Z]|[0-9]|[а-я]|[А-Я]|[ЯіІїЇєЄґ]|[\s]){1,}$/;
 
     if (!regex.test(titleText)) {
-      setInputTitle(titleText.replace(/[^a-zA-Z0-9а-яА-Я\s]/, ''));
+      setInputTitle(titleText.replace(/[^a-zA-Z0-9а-яА-ЯіІїЇєЄґ\s]/g, ''));
     } else {
       setInputTitle(titleText);
     }

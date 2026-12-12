@@ -9,8 +9,7 @@ export const TodoList = ({ todos }: Props) => {
   return (
     <section className="TodoList">
       {todos.map((todo: FullTodo) => (
-        // eslint-disable-next-line react/jsx-key
-        <TodoInfo todo={todo} />
+        <TodoInfo todo={todo} key={todo.id} />
       ))}
     </section>
   );
