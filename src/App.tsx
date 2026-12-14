@@ -22,7 +22,7 @@ export const App = () => {
           </select>
 
           <span className="error">Please choose a user</span>
-        </div>
+        </div> 
 
         <button type="submit" data-cy="submitButton">
           Add
