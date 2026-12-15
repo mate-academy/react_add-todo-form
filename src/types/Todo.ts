@@ -7,3 +7,5 @@ export interface ITodo {
   userId: number;
   user: IUser;
 }
+
+export type NewTodo = Omit<ITodo, 'id'>;

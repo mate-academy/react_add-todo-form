@@ -2,13 +2,13 @@ import { InputField } from '../Fields/InputField';
 import { SelectField } from '../Fields/SelectField';
 import { Button } from '../Fields/Button';
 
-import { ITodo } from '../../types/Todo';
+import { NewTodo } from '../../types/Todo';
 import { useState } from 'react';
 import { IUser } from '../../types/User';
 
 type Props = {
   users: IUser[];
-  onAdd: (todo: ITodo) => void;
+  onAdd: (todo: NewTodo) => void;
 };
 
 export const Form = ({ users, onAdd }: Props) => {
@@ -30,8 +30,7 @@ export const Form = ({ users, onAdd }: Props) => {
       return;
     }
 
-    const todo: ITodo = {
-      id: 0,
+    const todo: NewTodo = {
       title,
       completed: false,
       userId,
@@ -52,12 +51,12 @@ export const Form = ({ users, onAdd }: Props) => {
         <InputField
           value={title}
           onChange={setTitle}
-          showError={submitted && userIsInvalid}
+          showError={submitted && titleIsInvalid}
         />
 
         <SelectField
           users={users}
-          value={String(userId)}
+          value={userId === 0 ? '' : String(userId)}
           onChange={value => setUserId(Number(value))}
           showError={submitted && userIsInvalid}
         />
