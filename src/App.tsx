@@ -1,15 +1,12 @@
 import React, { useState } from 'react';
 import './App.scss';
-
 import usersFromServer from './api/users';
 import todosFromServer from './api/todos';
 import { TodoList } from './components/TodoList';
 import { Todo } from './types';
-import { event } from 'cypress/types/jquery';
 
-const getUserById = (userId: number) => {
-  return usersFromServer.find(user => user.id === userId);
-};
+const getUserById = (userId: number) =>
+  usersFromServer.find(user => user.id === userId);
 
 const initialTodos: Todo[] = todosFromServer.map(todo => ({
   ...todo,
@@ -24,6 +21,7 @@ export const App = () => {
   const [hasUserError, setHasUserError] = useState(false);
 
   const handleTitleChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    setTitle(event.target.value.replace(/[^a-zа-щьюяєіїґ\d ]/gi, ''));
     setHasTitleError(false);
   };
 
@@ -33,73 +31,75 @@ export const App = () => {
   };
 
   const handleSubmit = (event: React.FormEvent) => {
-    event.preventDefault(false);
+    event.preventDefault();
 
     const isTitleEmpty = !title.trim();
     const isUserEmpty = !userId;
+
+    setHasTitleError(isTitleEmpty);
+    setHasUserError(isUserEmpty);
+
+    if (isTitleEmpty || isUserEmpty) {
+      return;
+    }
+
+    const newTodo: Todo = {
+      id: Math.max(0, ...todos.map(todo => todo.id)) + 1,
+      title,
+      userId,
+      completed: false,
+      user: getUserById(userId),
+    };
+
+    setTodos([...todos, newTodo]);
+    setTitle('');
+    setUserId(0);
   };
-
-  setHasTitleError(isTitleEmpty);
-  setHasUserError(isUserEmpty);
-
-  if (isTitleEmpty || isUserEmpty) {
-    return;
-  }
-
-  const newTodo: Todo = {
-    id: Math.max(0, ...todos.map(todo => todo.id)) + 1;
-    title,
-    userId,
-    completed: false,
-    user: getUserById(userId),
-  }
-
-  setTodos([...todos, newTodo]);
-  setTitle('');
-  setUserId(0);
 
   return (
     <div className="App">
       <h1>Add todo form</h1>
-
-      <form action="/api/todos" method="POST">
+      <form onSubmit={handleSubmit}>
         <div className="field">
-          <input type="text" data-cy="titleInput" />
-          <span className="error">Please enter a title</span>
+          <label htmlFor="title">Title: </label>
+          <input
+            id="title"
+            type="text"
+            data-cy="titleInput"
+            placeholder="Enter a title"
+            value={title}
+            onChange={handleTitleChange}
+          />
+
+          {hasTitleError && <span className="error">Please enter a title</span>}
         </div>
 
         <div className="field">
-          <select data-cy="userSelect">
+          <label htmlFor="user">User: </label>
+          <select
+            id="user"
+            data-cy="userSelect"
+            value={userId}
+            onChange={handleUserChange}
+          >
             <option value="0" disabled>
               Choose a user
             </option>
+            {usersFromServer.map(user => (
+              <option key={user.id} value={user.id}>
+                {user.name}
+              </option>
+            ))}
           </select>
 
-          <span className="error">Please choose a user</span>
+          {hasUserError && <span className="error">Please choose a user</span>}
         </div>
 
         <button type="submit" data-cy="submitButton">
           Add
         </button>
       </form>
-
-      <section className="TodoList">
-        <article data-id="1" className="TodoInfo TodoInfo--completed">
-          <h2 className="TodoInfo__title">delectus aut autem</h2>
-
-          <a className="UserInfo" href="mailto:Sincere@april.biz">
-            Leanne Graham
-          </a>
-        </article>
-
-        <article data-id="15" className="TodoInfo TodoInfo--completed">
-          <h2 className="TodoInfo__title">delectus aut autem</h2>
-
-          <a className="UserInfo" href="mailto:Sincere@april.biz">
-            Leanne Graham
-          </a>
-        </article>
-      </section>
+      <TodoList todos={todos} />
     </div>
   );
 };
