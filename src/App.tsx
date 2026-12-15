@@ -3,10 +3,10 @@ import './App.scss';
 import usersFromServer from './api/users';
 import todosFromServer from './api/todos';
 import { TodoList } from './components/TodoList';
-import { Todo } from './types';
+import { Todo, User } from './types';
 
 const getUserById = (userId: number) =>
-  usersFromServer.find(user => user.id === userId);
+  usersFromServer.find(user => user.id === userId) as User;
 
 const initialTodos: Todo[] = todosFromServer.map(todo => ({
   ...todo,
