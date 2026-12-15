@@ -1,14 +1,10 @@
-import { useState } from 'react';
-
 type Props = {
   value: string;
   onChange: (value: string) => void;
+  showError: boolean;
 };
 
-export const InputField = ({ value, onChange }: Props) => {
-  const [touched, setTouched] = useState(false);
-  const hasError = touched && value.trim() === '';
-
+export const InputField = ({ value, onChange, showError }: Props) => {
   return (
     <div className="field">
       <label htmlFor="titleInput">Title:</label>
@@ -20,9 +16,8 @@ export const InputField = ({ value, onChange }: Props) => {
         placeholder="Enter a title"
         value={value}
         onChange={event => onChange(event.target.value)}
-        onBlur={() => setTouched(true)}
       />
-      {hasError && <span className="error">Please enter a title</span>}
+      {showError && <span className="error">Please enter a title</span>}
     </div>
   );
 };

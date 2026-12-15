@@ -1,37 +1,34 @@
-import { useState } from 'react';
-import usersFromServer from '../../api/users';
+import { IUser } from '../../types/User';
 
 type Props = {
+  users: IUser[];
   value: string;
   onChange: (value: string) => void;
+  showError: boolean;
 };
 
-export const SelectField = ({ value, onChange }: Props) => {
-  const [touched, setTouched] = useState(false);
-  const hasError = touched && value === '';
-
+export const SelectField = ({ users, value, onChange, showError }: Props) => {
   return (
     <div className="field">
       <label htmlFor="userSelect">User:</label>
       <select
         id="userSelect"
         data-cy="userSelect"
-        value=""
+        value={value}
         onChange={event => onChange(event.target.value)}
-        onBlur={() => setTouched(true)}
       >
         <option value="" disabled>
           Choose a user
         </option>
 
-        {usersFromServer.map(user => (
+        {users.map(user => (
           <option key={user.id} value={user.id}>
             {user.name}
           </option>
         ))}
       </select>
 
-      {hasError && <span className="error">Please choose a user</span>}
+      {showError && <span className="error">Please choose a user</span>}
     </div>
   );
 };

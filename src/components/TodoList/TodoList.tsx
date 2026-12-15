@@ -1,13 +1,8 @@
 import { TodoInfo } from '../TodoInfo';
 import { ITodo } from '../../types/Todo';
-import { IUser } from '../../types/User';
-
-type TodoWithUser = ITodo & {
-  user: IUser | null;
-};
 
 type Props = {
-  todos: TodoWithUser[];
+  todos: ITodo[];
 };
 
 export const TodoList = ({ todos }: Props) => {
