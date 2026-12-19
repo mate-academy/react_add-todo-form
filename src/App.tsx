@@ -15,7 +15,10 @@ type Todo = {
 export const App = () => {
   const [todos, setTodos] = useState<Todo[]>(
     todosFromServer.map(todo => {
-      const user = usersFromServer.find(user => user.id === todo.userId);
+      const user = usersFromServer.find(
+        currentUser => currentUser.id === todo.userId,
+      );
+
       return {
         ...todo,
         user: user,
@@ -25,23 +28,35 @@ export const App = () => {
   const [hasTitleError, setHasTitleError] = useState(false);
   const [hasUserError, setHasUserError] = useState(false);
   const [title, setTitle] = useState('');
-  const [userId, setUserId] = useState(0);
+  const [userId, setUserId] = useState('');
   const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    title.trim() === '' ? setHasTitleError(true) : setHasTitleError(false);
-    userId === 0 ? setHasUserError(true) : setHasUserError(false);
+    if (title.trim() === '') {
+      setHasTitleError(true);
+    } else {
+      setHasTitleError(false);
+    }
 
-    if (title.trim() !== '' && userId !== 0) {
+    if (userId === '') {
+      setHasUserError(true);
+    } else {
+      setHasUserError(false);
+    }
+
+    if (title.trim() !== '' && userId !== '') {
       const newTodo: Todo = {
-        id: Math.max(0, ...todos.map(t => t.id)) + 1,
+        id: Math.max(0, ...todos.map(todo => todo.id)) + 1,
         title: title,
         completed: false,
-        userId: userId,
-        user: usersFromServer.find(user => user.id === userId)!,
+        userId: Number(userId),
+        user: usersFromServer.find(
+          currentUser => currentUser.id === Number(userId),
+        )!,
       };
+
       setTodos([...todos, newTodo]);
       setTitle('');
-      setUserId(0);
+      setUserId('');
     }
   };
 
@@ -51,16 +66,16 @@ export const App = () => {
 
       <form action="/api/todos" method="POST" onSubmit={handleSubmit}>
         <div className="field">
+          <label htmlFor="titleInput">Title: </label>
           <input
             type="text"
+            id="titleInput"
             data-cy="titleInput"
             value={title}
             onChange={e => {
               setTitle(e.target.value);
 
-              if (e.target.value.trim() !== '') {
-                setHasTitleError(false);
-              }
+              setHasTitleError(false);
             }}
             placeholder="Enter a title"
           />
@@ -69,18 +84,17 @@ export const App = () => {
         </div>
 
         <div className="field">
+          <label htmlFor="userSelect">User: </label>
           <select
             data-cy="userSelect"
+            id="userSelect"
             value={userId}
-            onChange={e => {
-              setUserId(Number(e.target.value));
-
-              if (Number(e.target.value) !== 0) {
-                setHasUserError(false);
-              }
+            onChange={event => {
+              setUserId(event.target.value);
+              setHasUserError(false);
             }}
           >
-            <option value={0} disabled>
+            <option value="" disabled>
               Choose a user
             </option>
             {usersFromServer.map(user => (

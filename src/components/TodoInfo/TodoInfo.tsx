@@ -6,6 +6,7 @@ type Props = {
 
 export const TodoInfo = (props: Props) => {
   const { todo } = props;
+
   return (
     <article
       data-id={todo.id}
