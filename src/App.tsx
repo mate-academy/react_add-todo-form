@@ -5,15 +5,24 @@ import usersFromServer from './api/users';
 import todosFromServer from './api/todos';
 import { Todo } from './components/TodoInfo';
 import { TodoList } from './components/TodoList';
+import { User } from './components/UserInfo';
 
-const getUserById = (userId: number) => {
+const getUserById = (userId: number): User | undefined => {
   return usersFromServer.find(user => user.id === userId);
 };
 
-const initialTodos: Todo[] = todosFromServer.map(todo => ({
-  ...todo,
-  user: getUserById(todo.userId),
-}));
+const initialTodos: Todo[] = todosFromServer.reduce<Todo[]>((acc, todo) => {
+  const user = getUserById(todo.userId);
+
+  if (user) {
+    acc.push({
+      ...todo,
+      user,
+    });
+  }
+
+  return acc;
+}, []);
 
 export const App = () => {
   const [todos, setTodos] = useState<Todo[]>(initialTodos);
@@ -26,11 +35,12 @@ export const App = () => {
     event.preventDefault();
 
     const trimmedTitle = title.trim();
+    const user = getUserById(userId);
 
     setHasTitleError(!trimmedTitle);
-    setHasUserError(!userId);
+    setHasUserError(!user);
 
-    if (!trimmedTitle || !userId) {
+    if (!trimmedTitle || !user) {
       return;
     }
 
@@ -41,7 +51,7 @@ export const App = () => {
       title: trimmedTitle,
       completed: false,
       userId,
-      user: getUserById(userId),
+      user,
     };
 
     setTodos(currentTodos => [...currentTodos, newTodo]);
@@ -55,7 +65,9 @@ export const App = () => {
 
       <form onSubmit={handleSubmit}>
         <div className="field">
+          <label htmlFor="title">Title: </label>
           <input
+            id="title"
             type="text"
             data-cy="titleInput"
             placeholder="Enter a title"
@@ -70,7 +82,9 @@ export const App = () => {
         </div>
 
         <div className="field">
+          <label htmlFor="user">User: </label>
           <select
+            id="user"
             data-cy="userSelect"
             value={userId}
             onChange={event => {

@@ -7,7 +7,7 @@ export type Todo = {
   completed: boolean;
   title: string;
   userId: number;
-  user?: User;
+  user: User;
 };
 
 type Props = {
@@ -22,7 +22,7 @@ export const TodoInfo: React.FC<Props> = ({ todo }) => {
     >
       <h2 className="TodoInfo__title">{todo.title}</h2>
 
-      {todo.user && <UserInfo user={todo.user} />}
+      <UserInfo user={todo.user} />
     </article>
   );
 };
