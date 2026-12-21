@@ -24,7 +24,7 @@ export const todos: Todo[] = todosFromServer.map(todo => ({
 export const App = () => {
   const [todoList, setTodoList] = useState(todos);
   const [title, setTitle] = useState('');
-  const [userId, setUserId] = useState(0);
+  const [userId, setUserId] = useState('');
   const [hasTitleError, setHasTitleError] = useState(false);
   const [hasUserError, setHasUserError] = useState(false);
 
@@ -44,15 +44,15 @@ export const App = () => {
     const newTodo: Todo = {
       id: Math.max(...todoList.map(todo => todo.id)) + 1,
       title,
-      userId,
+      userId: Number(userId),
       completed: false,
-      user: getUserById(userId),
+      user: getUserById(Number(userId)),
     };
 
     setTodoList(current => [...current, newTodo]);
 
     setTitle('');
-    setUserId(0);
+    setUserId('');
   };
 
   return (
@@ -85,11 +85,11 @@ export const App = () => {
             data-cy="userSelect"
             value={userId}
             onChange={event => {
-              setUserId(Number(event.target.value));
+              setUserId(event.target.value);
               setHasUserError(false);
             }}
           >
-            <option value="0" disabled>
+            <option value="" disabled>
               Choose a user
             </option>
 
