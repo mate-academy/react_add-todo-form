@@ -3,7 +3,7 @@ import './App.scss';
 import { TodoList } from './components/TodoList';
 import usersFromServer from './api/users';
 import todosFromServer from './api/todos';
-
+import { User } from './components/UserInfo/UserInfo';
 type Todo = {
   id: number;
   title: string;
@@ -72,8 +72,8 @@ export const App = () => {
             id="titleInput"
             data-cy="titleInput"
             value={title}
-            onChange={e => {
-              setTitle(e.target.value);
+            onChange={event => {
+              setTitle(event.target.value);
 
               setHasTitleError(false);
             }}
@@ -97,9 +97,9 @@ export const App = () => {
             <option value="" disabled>
               Choose a user
             </option>
-            {usersFromServer.map(user => (
-              <option key={user.id} value={user.id}>
-                {user.name}
+            {usersFromServer.map(currentUser => (
+              <option key={currentUser.id} value={currentUser.id}>
+                {currentUser.name}
               </option>
             ))}
           </select>
