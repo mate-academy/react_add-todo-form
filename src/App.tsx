@@ -6,8 +6,14 @@ import usersFromServer from './api/users';
 import todosFromServer from './api/todos';
 import { TodoList } from './components/TodoList/TodoList';
 
-function getUserById(userId: number): User | null {
-  return usersFromServer.find(user => user.id === userId) || null;
+function getUserById(userId: number): User {
+  const findUser = usersFromServer.find(user => user.id === userId);
+
+  if (!findUser) {
+    throw new Error(`User with id ${userId} not found`);
+  }
+
+  return findUser;
 }
 
 export const todos: Todo[] = todosFromServer.map(todo => ({
@@ -55,7 +61,10 @@ export const App = () => {
 
       <form onSubmit={handleSubmit}>
         <div className="field">
+          <label htmlFor="title">Title</label>
+
           <input
+            id="title"
             type="text"
             data-cy="titleInput"
             value={title}
@@ -70,7 +79,9 @@ export const App = () => {
         </div>
 
         <div className="field">
+          <label htmlFor="user">User</label>
           <select
+            id="user"
             data-cy="userSelect"
             value={userId}
             onChange={event => {
