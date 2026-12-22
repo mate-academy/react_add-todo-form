@@ -24,18 +24,6 @@ export const App = () => {
   const handleSubmit: FormEventHandler = event => {
     event.preventDefault();
 
-    if (users === '') {
-      setUserError(true);
-    } else {
-      setUserError(false);
-    }
-
-    if (title.trim() === '') {
-      setTitleError(true);
-    } else {
-      setTitleError(false);
-    }
-
     const isTitleInvalid = title.trim() === '';
 
     setTitleError(isTitleInvalid);
