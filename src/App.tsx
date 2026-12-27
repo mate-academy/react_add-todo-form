@@ -7,8 +7,14 @@ import { TodoList } from './components/TodoList';
 import { Todo } from './types/Todo';
 import { User } from './types/User';
 
-function getUserById(userId: number): User | null {
-  return usersFromServer.find(user => user.id === userId) || null;
+function getUserById(userId: number): User {
+  const foundUser = usersFromServer.find(user => user.id === userId);
+
+  if (!foundUser) {
+    throw new Error(`User with id ${userId} not found`);
+  }
+
+  return foundUser;
 }
 
 const initialTodos: Todo[] = todosFromServer.map(todo => ({
@@ -26,7 +32,10 @@ export const App = () => {
   const [hasUserIdError, setHasUserIdError] = useState(false);
 
   const handleTitleChange = (event: React.ChangeEvent<HTMLInputElement>) => {
-    const cleanValue = event.target.value.replace(/[^a-zA-Zа-яА-ЯіІїЇєЄґҐ0-9 ]/g, '');
+    const cleanValue = event.target.value.replace(
+      /[^a-zA-Zа-яА-ЯіІїЇєЄґҐ0-9 ]/g,
+      '',
+    );
 
     setTitle(cleanValue);
     setHasTitleError(false);
@@ -49,9 +58,7 @@ export const App = () => {
       return;
     }
 
-    const maxId = todos.length
-      ? Math.max(...todos.map(todo => todo.id))
-      : 0;
+    const maxId = todos.length ? Math.max(...todos.map(todo => todo.id)) : 0;
 
     const newTodo: Todo = {
       id: maxId + 1,
@@ -82,9 +89,7 @@ export const App = () => {
             value={title}
             onChange={handleTitleChange}
           />
-          {hasTitleError && (
-            <span className="error">Please enter a title</span>
-          )}
+          {hasTitleError && <span className="error">Please enter a title</span>}
         </div>
 
         <div className="field">
