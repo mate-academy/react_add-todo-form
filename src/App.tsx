@@ -33,9 +33,9 @@ export const App = () => {
 
   const handleTitleChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const cleanValue = event.target.value.replace(
-      /[^a-zA-Zа-яА-ЯіІїЇєЄґҐ0-9 ]/g,
-      '',
-    );
+    /[^a-zA-Zа-щА-ЩьЬюЮяЯіІїЇєЄґҐ0-9 ]/g,
+    '',
+  );
 
     setTitle(cleanValue);
     setHasTitleError(false);
